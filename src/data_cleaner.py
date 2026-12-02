@@ -174,11 +174,11 @@ def def_emotki(text):
 
 def shorten_repetitions(text):
     # Zastępuje np. "suuuuper" na "super"
-    text = re.sub(r'([a-z])\1{2,}', r'\1', text, flags=re.IGNORECASE)
+    text = re.sub(r'([a-z])\1{2,}', r'\1\1', text, flags=re.IGNORECASE)# zmiana, aby nie usunąć za dużo
     return text.strip()
 
 
 def english_only(text):
     # Usuwa wszystkie znaki niebędące literami angielskimi, cyframi lub podstawową interpunkcją
-    text = re.sub(r'[^a-zA-Z0-9\s.,!?\'"-]', '', text)
+    text = re.sub(r'[^a-zA-Z0-9\s.,!?\'"_-]', '', text)
     return text.strip()
