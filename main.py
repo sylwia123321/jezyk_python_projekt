@@ -1,5 +1,5 @@
 from src.data_loader import DataLoader
-from src.data_cleaner import clean_data
+from src.data_cleaner import clean_data, check_english
 from src.analysis.reviews_analysis import calculate_weighted_score_reviews
 
 
@@ -22,6 +22,8 @@ def main():
         print(books_df.head())
         print(reviews_df.head())
         print(top_books.head())
+        check_english(books_df, "description")
+        # check_english(reviews_df, "review_text")
 
 
 if __name__ == "__main__":

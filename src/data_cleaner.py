@@ -2,11 +2,11 @@ import html
 import spacy
 import ast
 import re
+from lingua import Language, LanguageDetectorBuilder
+
 # Krok 2: Czyszczenie danych
 # - Reviews & books
 
-
-# DODAC FUNKCJE SPRAWDZAJĄCĄ DO JĘZYKA ANGIELSKIEGO!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!1
 
 def clean_data(reviews_df, books_df, lemmatize=False, nlp=None):
     """Czyści dane recenzji i książek."""
@@ -166,18 +166,60 @@ def lematize_review_text(review_df, nlp):
 #!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 def def_emotki(text):
     # Lista popularnych pozytywnych i negatywnych emotek
-    positive_emotions = r'[:;=](?:\s*-?)[)\]DP]|:P|:p'
-    negative_emotions = r'[:;=](?:\s*-?)[(\[/{|]t_t'
-    other_emotions = r'[:;=](?:\s*-?)[O/\\]|:O|:/|:\|'
-    text = re.sub(positive_emotions, 'happy_emotka', text)# Zamiana pozytywnych emotek
-    text = re.sub(negative_emotions, 'smutna_emotka', text)  # Zamiana negatywnych emotek
-    text = re.sub(other_emotions, 'emotka_neutralna', text) # Zamiana innych emotek
+    positive_emotions = r"[:;=](?:\s*-?)[)\]DP]|:P|:p"
+    negative_emotions = r"[:;=](?:\s*-?)[(\[/{|]t_t"
+    other_emotions = r"[:;=](?:\s*-?)[O/\\]|:O|:/|:\|"
+    text = re.sub(positive_emotions, "happy_emotka", text)  # Zamiana pozytywnych emotek
+    text = re.sub(
+        negative_emotions, "smutna_emotka", text
+    )  # Zamiana negatywnych emotek
+    text = re.sub(other_emotions, "emotka_neutralna", text)  # Zamiana innych emotek
     # Normalizacja białych znaków po podstawieniach
-    text = re.sub(r'\s+', ' ', text)
+    text = re.sub(r"\s+", " ", text)
     return text.strip()
 
 
 def shorten_repetitions(text):
     # Zastępuje np. "suuuuper" na "super"
-    text = re.sub(r'([a-z])\1{2,}', r'\1', text, flags=re.IGNORECASE)
+    text = re.sub(r"([a-z])\1{2,}", r"\1", text, flags=re.IGNORECASE)
     return text.strip()
+
+
+detector = LanguageDetectorBuilder.from_all_languages().build()
+
+
+def is_english(text):
+    """Sprawdza, czy tekst jest w języku angielskim."""
+
+    if not isinstance(text, str) or len(text.strip()) < 20:
+        return False
+
+    language = detector.detect_language_of(text)
+
+    return language == Language.ENGLISH
+
+
+def check_english(df, column):
+    """Sprawdza język tekstów i wyświetla informacje o nieanglojęzycznych rekordach."""
+
+    mask = df[column].map(is_english)
+    non_english_df = df.loc[~mask].copy()
+
+    print(f"Liczba wszystkich rekordów: {len(df)}")
+    print(f"Liczba tekstów nieanglojęzycznych: {len(non_english_df)}")
+
+    print(non_english_df[column].head(50))
+
+    return non_english_df
+
+
+def remove_non_english(df, column):
+    """Usuwa rekordy, których tekst nie jest w języku angielskim."""
+    mask = df[column].map(is_english)
+    cleaned_df = df.loc[mask].copy()
+
+    print(f"Liczba rekordów przed usunięciem: {len(df)}")
+    print(f"Liczba usuniętych rekordów: {(~mask).sum()}")
+    print(f"Liczba rekordów po usunięciu: {len(cleaned_df)}")
+
+    return cleaned_df
