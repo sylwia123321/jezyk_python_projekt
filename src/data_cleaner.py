@@ -23,19 +23,16 @@ def clean_reviews(reviews_df, lemmatize, nlp):
     reviews_df = reviews_df.copy()
     reviews_df.columns = reviews_df.columns.str.lower()
 
-    # Pytanie do Gabrieli: czemu zmieniasz nazwy?  !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
     reviews_df.rename(
         columns={"review/text": "review_text", "review/score": "review_score"},
         inplace=True,
     )
+    reviews_df = reviews_df.drop_duplicates()
     reviews_df = reviews_df[["id", "title", "review_score", "review_text"]].dropna()
     if reviews_df.empty:
         raise ValueError("Brak dostępnych danych recenzji po oczyszczeniu.")
 
     reviews_df = preprocess_reviews_text(reviews_df, lemmatize, nlp)
-    #!!!!!!!!!!!!!!!!!!!!!! usuwanie duplikatów, by póżniej nie namieszać w joinie!!!!!!!!!!!!!!
-    reviews_df = reviews_df.drop_duplicates()
-    #!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
     return reviews_df
 
@@ -53,35 +50,44 @@ def clean_books(books_df):
 
     books_df = books_df[existing_book_columns].dropna()  # wyrzucenie samych NaNów
 
-    # TU BYŁY USUNIĘTE LISTY PUSTE, BO PO ANALIZIE DANYCH OKAZAŁ SIĘICH BRAK
+    for column in ["authors", "categories"]:
+        if column in books_df.columns:
+            books_df[column] = books_df[column].apply(parse_list)
 
-
-    books_df["authors"] = books_df["authors"].apply(
-        ast.lower().literal_eval # TU BYŁA KOREKTA! DODANO LOWER()!!!!
-    )  # zamiana str na listę pythona
-    books_df["categories"] = books_df["categories"].apply(ast.literal_eval)  # jw
-    books_df["categories"] = books_df[
-        "categories"
-    ].apply(  # zamiana nazw kategorii na małe litery
-        lambda categories: [category.lower().strip() for category in categories]
-    )
+            books_df[column] = books_df[column].apply(
+                lambda values: [
+                    value.lower().strip()
+                    for value in values
+                    if isinstance(value, str) and value.strip()
+                ]
+            )
 
     books_df["title_key"] = (
-        books_df["title"].astype(str).str.lower()
+        books_df["title"].astype(str).str.lower().str.strip()
     )  # kolumna do łaczenia danych z reviews
 
-    
+    # books_df = books_df.drop_duplicates(subset="title_key")
 
-    #!!!!!!!!!!!!!!!!!!!!!! usuwanie duplikatów, by póżniej nie namieszać w joinie!!!!!!!!!!!!!!
-    books_df = books_df.drop_duplicates(subset="title_key")
-    #!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-    
     books_df = books_df.reset_index(drop=True)  # spójne indeksy
 
     if books_df.empty:
         raise ValueError("Brak dostępnych danych książek po oczyszczeniu.")
 
     return books_df
+
+
+def parse_list(value):
+    """Zamienia tekstową reprezentację listy na listę Pythona"""
+
+    if isinstance(value, list):
+        return value
+    if not isinstance(value, str) or not value.strip():
+        return []
+    try:
+        result = ast.literal_eval(value)
+        return result if isinstance(result, list) else []
+    except (ValueError, SyntaxError):
+        return []
 
 
 def preprocess_reviews_text(reviews_df, lemmatize, nlp):
@@ -138,7 +144,7 @@ def lematize_review_text(review_df, nlp):
 
     review_df = review_df.copy()
 
-    if "review/text" not in review_df.columns:
+    if "review_text" not in review_df.columns:
         raise ValueError("Brak kolumny review_text")
 
     # przetwarzanie partiami
