@@ -6,7 +6,7 @@ import re
 # - Reviews & books
 
 
-# DODAC FUNKCJE SPRAWDZAJĄCĄ DO JĘZYKA ANGIELSKIEGO!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!1
+# DODAC FUNKCJE SPRAWDZAJĄCĄ DO JĘZYKA ANGIELSKIEGO!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
 def clean_data(reviews_df, books_df, lemmatize=False, nlp=None):
     """Czyści dane recenzji i książek."""
@@ -83,7 +83,6 @@ def clean_books(books_df):
 
     return books_df
 
-
 def preprocess_reviews_text(reviews_df, lemmatize, nlp):
     """Przygotowuje tekst recenzji i opcjonalnie wykonuje lematyzację."""
 
@@ -157,6 +156,8 @@ def lematize_review_text(review_df, nlp):
     return review_df
 
 
+
+# Funkcje dodatkowe
 #!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 def def_emotki(text):
     # Lista popularnych pozytywnych i negatywnych emotek
@@ -174,4 +175,10 @@ def def_emotki(text):
 def shorten_repetitions(text):
     # Zastępuje np. "suuuuper" na "super"
     text = re.sub(r'([a-z])\1{2,}', r'\1', text, flags=re.IGNORECASE)
+    return text.strip()
+
+
+def english_only(text):
+    # Usuwa wszystkie znaki niebędące literami angielskimi, cyframi lub podstawową interpunkcją
+    text = re.sub(r'[^a-zA-Z0-9\s.,!?\'"-]', '', text)
     return text.strip()
