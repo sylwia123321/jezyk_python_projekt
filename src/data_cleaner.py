@@ -33,6 +33,7 @@ def clean_reviews(reviews_df, lemmatize, nlp):
         raise ValueError("Brak dostępnych danych recenzji po oczyszczeniu.")
 
     reviews_df = preprocess_reviews_text(reviews_df, lemmatize, nlp)
+    reviews_df["title_key"] = reviews_df["title"].astype("string").str.casefold().str.strip()  # DODANIE: kolumna do łaczenia danych z books
     #!!!!!!!!!!!!!!!!!!!!!! usuwanie duplikatów, by póżniej nie namieszać w joinie!!!!!!!!!!!!!!
     reviews_df = reviews_df.drop_duplicates()
     #!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -57,7 +58,7 @@ def clean_books(books_df):
 
 
     books_df["authors"] = books_df["authors"].apply(
-        ast.lower().literal_eval # TU BYŁA KOREKTA! DODANO LOWER()!!!!
+        lambda x: [author.lower().strip() for author in ast.literal_eval(x)]  # TU BYŁA KOREKTA! DODANO LOWER()!!!!
     )  # zamiana str na listę pythona
     books_df["categories"] = books_df["categories"].apply(ast.literal_eval)  # jw
     books_df["categories"] = books_df[
@@ -67,7 +68,7 @@ def clean_books(books_df):
     )
 
     books_df["title_key"] = (
-        books_df["title"].astype(str).str.lower()
+        books_df["title"].astype(str).str.casefold().str.strip() # wczesniej: str.lower(), ale jakby było z tym, to merge mogłby nie zadziałać
     )  # kolumna do łaczenia danych z reviews
 
     
@@ -117,9 +118,12 @@ def clean_review_text(review_df):
         .str.replace(r"<[^>]+>", " ", regex=True)  # usuwanie znaczników html
         .str.replace(
             r"https?://\S+|www\.\S+", " ", regex=True
-        )  # usuwanie adresów stron internetowych
+        ) 
+         # usuwanie adresów stron internetowych
+        .apply(def_emotki)  # Dodanie!
         .str.lower()
         # PYTANIE DO DZIEWCZYN: czy nie usunąć jeszcze tu '!' i '?' ?    !!!!!!!!!!!!!!!!!!!!!!!!
+        .apply(shorten_repetitions)  # Dodanie!
         .str.replace(
             r"[^\w\s']", " ", regex=True
         )  # usuwanie znaków specjalnych i interpunkcyjnych (zostają litery, cyfry, spacje i apostrofy)
@@ -137,7 +141,7 @@ def lematize_review_text(review_df, nlp):
 
     review_df = review_df.copy()
 
-    if "review/text" not in review_df.columns:
+    if "review_text" not in review_df.columns:# TU ZMIENIŁAM review/text z tym dolnym podkresleniem
         raise ValueError("Brak kolumny review_text")
 
     # przetwarzanie partiami

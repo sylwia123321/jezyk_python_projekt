@@ -17,4 +17,4 @@ def calculate_weighted_score_reviews(reviews_df):
     weighted_score = (average_amount * average_score + trust_level * global_mean) / (
         average_amount + trust_level
     )
-    return weighted_score.sort_values(ascending=False).head(10)
+    return weighted_score.sort_values(ascending=False) #.head(10) - moze nie tu jednak to jest potrzebne
