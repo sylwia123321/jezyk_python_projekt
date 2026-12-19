@@ -97,3 +97,5 @@ docs/_build/
 __pypackages__/
 .pixi/
 
+# Generated outputs / artifacts
+outputs/
