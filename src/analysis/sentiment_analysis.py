@@ -136,15 +136,38 @@ def top_words_impact(model, n=20):
 def save_sentiment_model(model, path="outputs/sentiment_model.pkl"):
     """Zapisuje wytrenowany pipeline sentymentu do pliku."""
     out_path = Path(path)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    with out_path.open("wb") as f:
-        pickle.dump(model, f)
+    try:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        with out_path.open("wb") as f:
+            pickle.dump(model, f)
+    except (OSError, pickle.PickleError) as exc:
+        raise RuntimeError(
+            f"Nie udało się zapisać modelu do '{out_path}'."
+        ) from exc
     return out_path
 
 def load_sentiment_model(path="outputs/sentiment_model.pkl"):
     """Wczytuje zapisany pipeline sentymentu."""
-    with Path(path).open("rb") as f:
-        return pickle.load(f)
+    in_path = Path(path)
+    if not in_path.is_file():
+        raise FileNotFoundError(
+            f"Nie znaleziono pliku modelu: '{in_path}'."
+        )
+    try:
+        with in_path.open("rb") as f:
+            return pickle.load(f)
+    except (OSError, pickle.PickleError, EOFError, AttributeError) as exc:
+        raise RuntimeError(
+            f"Nie udało się wczytać modelu z '{in_path}'."
+        ) from exc
+
+def iter_review_batches(reviews_df, batch_size=10000):
+    """Generator zwracający kolejne partie recenzji jako Dataframe"""
+    if not isinstance(batch_size, int) or isinstance(batch_size, bool) or batch_size <= 0:
+        raise ValueError("Parametr batch_size musi być liczbą całkowitą większą od 0.")
+
+    for start in range(0, len(reviews_df), batch_size):
+        yield reviews_df.iloc[start:start+batch_size].copy()
 
 def predict_reviews_sentiment(reviews_df, model, text_col="review_text"):
     """Dodaje do kopii reviews_df predykcję klasy (0/1) i prawdopodobieństwo pozytywu"""
@@ -153,13 +176,24 @@ def predict_reviews_sentiment(reviews_df, model, text_col="review_text"):
 
     out = reviews_df.copy()
     texts = out[text_col].astype(str)
-    out["sentiment_pred"] = model.predict(texts)
-    if hasattr(model, "predict_proba"):
-        out["sentiment_proba_pos"] = model.predict_proba(texts)[:, 1]
+
+    try:
+        out["sentiment_pred"] = model.predict(texts)
+        if hasattr(model, "predict_proba"):
+            out["sentiment_proba_pos"] = model.predict_proba(texts)[:, 1]
+    except ValueError as exc:
+        raise RuntimeError(
+            f"Nie udało się policzyć predykcji dla kolumny '{text_col}'."
+        ) from exc
+
     return out
 
 def aggregate_sentiment_by_book(scored_reviews_df, key_col="title_key", min_reviews=5):
     """Agreguje sentyment recenzji do poziomu książki."""
+
+    if not isinstance(min_reviews, int) or isinstance(min_reviews, bool) or min_reviews <= 0:
+        raise ValueError("Parametr min_reviews musi być liczbą większą od 0")
+
     required = {key_col, "sentiment_pred"}
     missing = required - set(scored_reviews_df.columns)
     if missing:
