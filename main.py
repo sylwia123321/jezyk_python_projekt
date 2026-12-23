@@ -11,9 +11,7 @@ def main():
 
         reviews_df, books_df = filter_english(reviews_df, books_df)
 
-        reviews_df, books_df = clean_data(
-            reviews_df, books_df, lemmatize=False
-        )  # lemmatize = True działa na razie bardzo wolno. Będę próbować ją zoptymalizować + trzeba będzie sprawdzić, czy wpływa pozytywnie na jakość analizy sentymentu.
+        reviews_df, books_df = clean_data(reviews_df, books_df, lemmatize=True)
         top_books = calculate_weighted_score_reviews(reviews_df, books_df)
 
     except (FileNotFoundError, ValueError, RuntimeError, OSError) as e:
