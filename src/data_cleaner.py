@@ -2,7 +2,7 @@ import html
 import spacy
 import ast
 import re
-from lingua import Language, LanguageDetectorBuilder
+import string
 
 # Krok 2: Czyszczenie danych
 # - Reviews & books
@@ -13,24 +13,67 @@ def clean_data(reviews_df, books_df, lemmatize=False, nlp=None):
 
     reviews_df = clean_reviews(reviews_df, lemmatize, nlp)  # Czyszczenie tabeli Reviews
     books_df = clean_books(books_df)  # Czyszczenie tabeli Books
+    reviews_df, books_df = add_book_id(reviews_df, books_df)  # Wspólny klucz
+    reviews_df, books_df = order_columns(reviews_df, books_df)  # Kolejność kolumn
 
     return reviews_df, books_df
+
+
+def order_columns(reviews_df, books_df):
+    """Ustawia kolejność kolumn."""
+
+    review_columns = ["book_id", "title", "review_score", "review_text", "review_clean"]
+    if "review_lemma" in reviews_df.columns:  # jest tylko przy lemmatize=True
+        review_columns.append("review_lemma")
+
+    book_columns = ["book_id", "title", "authors", "categories", "description"]
+
+    return reviews_df[review_columns], books_df[book_columns]
+
+
+def add_book_id(reviews_df, books_df):
+    """Nadaje książkom book_id, przenosi go do recenzji i normalizuje tytuły."""
+
+    # usunięcie książek bez recenzji (loader dopasował je mimo innego zapisu tytułu)
+    books_df = books_df[books_df["title"].isin(reviews_df["title"])]
+
+    books_df = books_df.reset_index(drop=True)
+    books_df["book_id"] = books_df.index
+
+    reviews_df = reviews_df.merge(
+        books_df[["title", "book_id"]], on="title", how="left", validate="many_to_one"
+    )
+    reviews_df["book_id"] = reviews_df["book_id"].astype("Int64")
+
+    books_df["title"] = books_df["title"].map(normalize_title)
+
+    return reviews_df, books_df
+
+
+def normalize_title(title):
+    """Ujednolica zapis tytułu, np. "DUNE " -> "Dune"."""
+
+    title = string.capwords(title)
+    return re.sub(
+        r"\b(?:Ii|Iii|Iv|Vi|Vii|Viii|Ix|Xi|Xii)\b", lambda m: m.group().upper(), title
+    )
 
 
 def clean_reviews(reviews_df, lemmatize, nlp):
     """Czyści dane recenzji, usuwa brakujące wartości i przygotowuje tekst."""
 
-    reviews_df = reviews_df.copy()
-    reviews_df.columns = reviews_df.columns.str.lower()
-
-    reviews_df.rename(
-        columns={"review/text": "review_text", "review/score": "review_score"},
-        inplace=True,
-    )
     reviews_df = reviews_df.drop_duplicates()
+    reviews_df.columns = reviews_df.columns.str.lower().str.replace("/", "_")
+
     reviews_df = reviews_df[["id", "title", "review_score", "review_text"]].dropna()
     if reviews_df.empty:
         raise ValueError("Brak dostępnych danych recenzji po oczyszczeniu.")
+
+    reviews_df = reviews_df.copy()
+    # ISBN-10/ASIN: tekst, zawsze 10 znaków
+    reviews_df["id"] = reviews_df["id"].astype("string").str.zfill(10)
+
+    reviews_df["review_score"] = reviews_df["review_score"].astype(int)
 
     reviews_df = preprocess_reviews_text(reviews_df, lemmatize, nlp)
 
@@ -43,12 +86,11 @@ def clean_books(books_df):
     books_df = books_df.copy()
     books_df.columns = books_df.columns.str.lower()
 
-    selected_book_columns = ["title", "authors", "categories", "description"]
-    existing_book_columns = [
-        column for column in selected_book_columns if column in books_df.columns
-    ]
+    books_df = books_df[["title", "authors", "categories", "description"]]
 
-    books_df = books_df[existing_book_columns].dropna()  # wyrzucenie samych NaNów
+    # brak opisu jest dozwolony dlatego nie ma go w subset
+    books_df = books_df.dropna(subset=["title", "authors", "categories"])
+    books_df["description"] = books_df["description"].fillna("")
 
     for column in ["authors", "categories"]:
         if column in books_df.columns:
@@ -62,13 +104,8 @@ def clean_books(books_df):
                 ]
             )
 
-    books_df["title_key"] = (
-        books_df["title"].astype(str).str.lower().str.strip()
-    )  # kolumna do łaczenia danych z reviews
-
-    # books_df = books_df.drop_duplicates(subset="title_key")
-
-    books_df = books_df.reset_index(drop=True)  # spójne indeksy
+    books_df = books_df.drop_duplicates(subset="title")
+    books_df = books_df.reset_index(drop=True)
 
     if books_df.empty:
         raise ValueError("Brak dostępnych danych książek po oczyszczeniu.")
@@ -110,7 +147,11 @@ def preprocess_reviews_text(reviews_df, lemmatize, nlp):
 
 
 def clean_review_text(review_df):
-    """Czyści tekst recenzji ze zbędnych znaków, nadmiarowych spacji, adresów URL i elementów HTML."""
+    """Tworzy dwie wersje tekstu recenzji.
+
+    review_text  - do sentymentu: bez HTML i adresów URL, z interpunkcją i emotkami
+    review_clean - małe litery, bez interpunkcji
+    """
 
     review_df = review_df.copy()
 
@@ -120,21 +161,26 @@ def clean_review_text(review_df):
     review_df["review_text"] = (
         review_df["review_text"]
         .astype("string")
-        .apply(html.unescape)  # zamiana html na zwykłe znaki, np. &amp -> &
-        .str.replace(r"<[^>]+>", " ", regex=True)  # usuwanie znaczników html
+        .map(html.unescape)  # zamiana html na zwykłe znaki, np. &amp -> &
+        .str.replace(r"</?[a-zA-Z][^>]*>", " ", regex=True)  # znaczniki html
         .str.replace(
             r"https?://\S+|www\.\S+", " ", regex=True
         )  # usuwanie adresów stron internetowych
-        .str.lower()
-        # PYTANIE DO DZIEWCZYN: czy nie usunąć jeszcze tu '!' i '?' ?    !!!!!!!!!!!!!!!!!!!!!!!!
-        .str.replace(
-            r"[^\w\s']", " ", regex=True
-        )  # usuwanie znaków specjalnych i interpunkcyjnych (zostają litery, cyfry, spacje i apostrofy)
+        .str.replace(r"[\u2018\u2019\u00b4`]", "'", regex=True)  # don’t -> don't
+        .map(shorten_repetitions)
         .str.replace(r"\s+", " ", regex=True)  # zamiana wielu spacji na jedną
         .str.strip()
     )
 
-    review_df = review_df[review_df["review_text"].ne("")]
+    review_df["review_clean"] = (
+        review_df["review_text"]
+        .str.lower()
+        .str.replace(r"[^\w\s']", " ", regex=True)
+        .str.replace(r"\s+", " ", regex=True)
+        .str.strip()
+    )
+
+    review_df = review_df[review_df["review_clean"].ne("")]
 
     return review_df
 
@@ -144,8 +190,10 @@ def lematize_review_text(review_df, nlp):
 
     review_df = review_df.copy()
 
-    if "review_text" not in review_df.columns:
-        raise ValueError("Brak kolumny review_text")
+    if "review_clean" not in review_df.columns:
+        raise ValueError("Brak kolumny review_clean")
+
+    review_df = review_df.copy()
 
     # przetwarzanie partiami
     processed_reviews = nlp.pipe(review_df["review_text"], batch_size=2000)
@@ -163,8 +211,8 @@ def lematize_review_text(review_df, nlp):
     return review_df
 
 
-#!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 def def_emotki(text):
+    # Używać na review_text, bo w review_clean emotek już nie ma
     # Lista popularnych pozytywnych i negatywnych emotek
     positive_emotions = r"[:;=](?:\s*-?)[)\]DP]|:P|:p"
     negative_emotions = r"[:;=](?:\s*-?)[(\[/{|]t_t"
@@ -181,45 +229,5 @@ def def_emotki(text):
 
 def shorten_repetitions(text):
     # Zastępuje np. "suuuuper" na "super"
-    text = re.sub(r"([a-z])\1{2,}", r"\1", text, flags=re.IGNORECASE)
+    text = re.sub(r"([a-z])\1{2,}", r"\1\1", text, flags=re.IGNORECASE)
     return text.strip()
-
-
-detector = LanguageDetectorBuilder.from_all_languages().build()
-
-
-def is_english(text):
-    """Sprawdza, czy tekst jest w języku angielskim."""
-
-    if not isinstance(text, str) or len(text.strip()) < 20:
-        return False
-
-    language = detector.detect_language_of(text)
-
-    return language == Language.ENGLISH
-
-
-def check_english(df, column):
-    """Sprawdza język tekstów i wyświetla informacje o nieanglojęzycznych rekordach."""
-
-    mask = df[column].map(is_english)
-    non_english_df = df.loc[~mask].copy()
-
-    print(f"Liczba wszystkich rekordów: {len(df)}")
-    print(f"Liczba tekstów nieanglojęzycznych: {len(non_english_df)}")
-
-    print(non_english_df[column].head(50))
-
-    return non_english_df
-
-
-def remove_non_english(df, column):
-    """Usuwa rekordy, których tekst nie jest w języku angielskim."""
-    mask = df[column].map(is_english)
-    cleaned_df = df.loc[mask].copy()
-
-    print(f"Liczba rekordów przed usunięciem: {len(df)}")
-    print(f"Liczba usuniętych rekordów: {(~mask).sum()}")
-    print(f"Liczba rekordów po usunięciu: {len(cleaned_df)}")
-
-    return cleaned_df
