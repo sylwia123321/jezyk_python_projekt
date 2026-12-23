@@ -167,6 +167,7 @@ def clean_review_text(review_df):
             r"https?://\S+|www\.\S+", " ", regex=True
         )  # usuwanie adresów stron internetowych
         .str.replace(r"[\u2018\u2019\u00b4`]", "'", regex=True)  # don’t -> don't
+        .map(def_emotki)
         .map(shorten_repetitions)
         .str.replace(r"\s+", " ", regex=True)  # zamiana wielu spacji na jedną
         .str.strip()
@@ -214,14 +215,16 @@ def lematize_review_text(review_df, nlp):
 def def_emotki(text):
     # Używać na review_text, bo w review_clean emotek już nie ma
     # Lista popularnych pozytywnych i negatywnych emotek
-    positive_emotions = r"[:;=](?:\s*-?)[)\]DP]|:P|:p"
-    negative_emotions = r"[:;=](?:\s*-?)[(\[/{|]t_t"
-    other_emotions = r"[:;=](?:\s*-?)[O/\\]|:O|:/|:\|"
-    text = re.sub(positive_emotions, "happy_emotka", text)  # Zamiana pozytywnych emotek
+    positive_emotions = r"[:;=]-?(?:[)\]]+|[DPp](?!\w))"
+    negative_emotions = r"[:=]'?-?[(\[]+(?!\w)|\b[Tt]_[Tt]\b"
+    other_emotions = r"[:=]-?(?:[/\\|](?![\w/])|[oO](?!\w))"
     text = re.sub(
-        negative_emotions, "smutna_emotka", text
+        positive_emotions, " happy_emotka ", text
+    )  # Zamiana pozytywnych emotek
+    text = re.sub(
+        negative_emotions, " smutna_emotka ", text
     )  # Zamiana negatywnych emotek
-    text = re.sub(other_emotions, "emotka_neutralna", text)  # Zamiana innych emotek
+    text = re.sub(other_emotions, " emotka_neutralna ", text)  # Zamiana innych emotek
     # Normalizacja białych znaków po podstawieniach
     text = re.sub(r"\s+", " ", text)
     return text.strip()
@@ -229,5 +232,11 @@ def def_emotki(text):
 
 def shorten_repetitions(text):
     # Zastępuje np. "suuuuper" na "super"
-    text = re.sub(r"([a-z])\1{2,}", r"\1\1", text, flags=re.IGNORECASE)
+    text = re.sub(r"([a-z])\1{2,}", r"\1\1", text)
+    return text.strip()
+
+
+def english_only(text):
+    # Usuwa wszystkie znaki niebędące literami angielskimi, cyframi lub podstawową interpunkcją
+    text = re.sub(r'[^a-zA-Z0-9\s.,!?\'"_-]', "", text)
     return text.strip()

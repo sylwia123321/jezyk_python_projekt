@@ -9,7 +9,6 @@ def main():
         loader = DataLoader()
         reviews_df, books_df = loader.prepare_data()
 
-        # wymaga wcześniejszego uruchomienia: python -m src.language_filter
         reviews_df, books_df = filter_english(reviews_df, books_df)
 
         reviews_df, books_df = clean_data(
