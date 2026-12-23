@@ -1,19 +1,18 @@
-"""Lematyzacja recenzji. Do uruchomienia raz:
+"""Lematyzacja recenzji.
 
-python -m src.lemmatizer
-
-Wyniki trafiają partiami do data/lemmas/. Po przerwaniu wystarczy uruchomić
-ponownie: gotowe partie są pomijane. Po zmianie danych lub czyszczenia tekstu
-trzeba usunąć folder data/lemmas/ i policzyć lematy od nowa.
+Gotowe lematy pobierają się same z Dysku Google przy lemmatize=True.
+Żeby policzyć je od nowa (po zmianie danych lub czyszczenia tekstu),
+trzeba usunąć folder data/lemmas/ i uruchomić: python -m src.lemmatizer
 """
 
 import os
 import time
 from glob import glob
-
+import tarfile
 import pandas as pd
 
 LEMMAS_DIR = os.path.join("data", "lemmas")
+LEMMAS_FILE_ID = "1xHz-q6WYMFc51dsSasFhTW-9P6DrM71d"
 
 
 def lemmatize_texts(texts, n_process=4, batch_size=500):
@@ -44,6 +43,25 @@ def lemmatize_texts(texts, n_process=4, batch_size=500):
     return pd.Series(lemmas, index=texts.index, name="review_lemma")
 
 
+def download_lemmas():
+    """Pobiera gotowe lematy z Dysku Google i rozpakowuje do data/lemmas/."""
+
+    import gdown
+
+    archive = "lemmas.tar.gz"
+    print("Pobieranie lematów z Dysku Google...")
+    try:
+        gdown.download(id=LEMMAS_FILE_ID, output=archive)
+        with tarfile.open(archive) as tar:
+            tar.extractall(".", filter="data")
+    except Exception as e:
+        raise RuntimeError(
+            "Nie udało się pobrać lematów. Pobierz je ręcznie "
+            "albo uruchom: python -m src.lemmatizer"
+        ) from e
+    os.remove(archive)
+
+
 def save_lemmas(texts, part_size=20_000, n_process=4):
     """Lematyzuje teksty partiami i zapisuje każdą partię do osobnego pliku."""
 
@@ -68,11 +86,14 @@ def save_lemmas(texts, part_size=20_000, n_process=4):
 def add_lemmas(reviews_df):
     """Dołącza zapisane lematy po numerze wiersza z reviews.csv (indeksie)."""
 
-    paths = sorted(glob(os.path.join(LEMMAS_DIR, "part_*.pkl")))
+    pattern = os.path.join(LEMMAS_DIR, "part_*.pkl")
+    if not glob(pattern):  # brak lematów lokalnie na dysku -> pobierz z Dysku Google
+        download_lemmas()
+
+    paths = sorted(glob(pattern))
     if not paths:
         raise FileNotFoundError(
-            "Brak lematów w data/lemmas/. Pobierz je z Dysku Google "
-            "albo uruchom: python -m src.lemmatizer"
+            "Paczka z Dysku nie zawiera plików data/lemmas/part_*.pkl"
         )
 
     lemmas = pd.concat([pd.read_pickle(path) for path in paths])
@@ -81,7 +102,8 @@ def add_lemmas(reviews_df):
     missing = reviews_df["review_lemma"].isna().sum()
     if missing:
         raise ValueError(
-            f"Brak lematów dla {missing} recenzji. Dokończ: python -m src.lemmatizer"
+            f"Brak lematów dla {missing} recenzji. Usuń data/lemmas/ i uruchom: "
+            "python -m src.lemmatizer"
         )
     return reviews_df
 
