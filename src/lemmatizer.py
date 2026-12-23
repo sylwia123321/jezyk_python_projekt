@@ -70,7 +70,10 @@ def add_lemmas(reviews_df):
 
     paths = sorted(glob(os.path.join(LEMMAS_DIR, "part_*.pkl")))
     if not paths:
-        raise FileNotFoundError("Brak lematów. Uruchom: python -m src.lemmatizer")
+        raise FileNotFoundError(
+            "Brak lematów w data/lemmas/. Pobierz je z Dysku Google "
+            "albo uruchom: python -m src.lemmatizer"
+        )
 
     lemmas = pd.concat([pd.read_pickle(path) for path in paths])
     reviews_df = reviews_df.assign(review_lemma=lemmas.reindex(reviews_df.index))
