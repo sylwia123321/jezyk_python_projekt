@@ -15,9 +15,10 @@ def calculate_weighted_score_reviews(reviews_df, books_df):
     weighted_score = (average_amount * average_score + trust_level * global_mean) / (
         average_amount + trust_level
     )
-    top_books = weighted_score.sort_values(ascending=False).head(10)
+
+    weighted_score = weighted_score.sort_values(ascending=False)
     return (
-        top_books.rename("weighted_score")
+        weighted_score.rename("weighted_score")
         .reset_index()
         .merge(books_df[["book_id", "title"]], on="book_id", how="left")
     )
