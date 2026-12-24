@@ -15,6 +15,7 @@ from sklearn.metrics import (
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 
+
 def score_to_sentiment(score):
     """Przekształca ocenę na sentyment: 1-2 -> 0 (negatywna), 4-5 -> 1 (pozytywna), 3-> -1 (neutralna)."""
     if pd.isna(score):
@@ -28,6 +29,7 @@ def score_to_sentiment(score):
         return 0
     return -1
 
+
 def prepare_sentiment_text(reviews_df):
     """Tworzy etykiety sentymentu na podstawie review_score i usuwa recenzje neutralne/niekompletne."""
     required = {"review_text", "review_score"}
@@ -40,7 +42,9 @@ def prepare_sentiment_text(reviews_df):
     df = df[df["review_text"].ne("")]
     df["Sentiment"] = df["review_score"].apply(score_to_sentiment)
     df = df[df["Sentiment"] != -1].reset_index(drop=True)
+    df = df.drop_duplicates(subset="review_text").reset_index(drop=True)
     return df
+
 
 def model_training_pipeline(reviews_df, test_size=0.2, random_state=42):
     """Buduje i trenuje pipeline TF-IDF + LogisticRegression."""
@@ -70,6 +74,7 @@ def model_training_pipeline(reviews_df, test_size=0.2, random_state=42):
     )
     return ml_pipeline, X_train, X_test, y_train, y_test
 
+
 def train_sentiment_model(reviews_df, test_size=0.2, random_state=42, ml_pipeline=None):
     """Dzieli dane i trenuje przekazany pipeline."""
     if ml_pipeline is None:
@@ -87,6 +92,7 @@ def train_sentiment_model(reviews_df, test_size=0.2, random_state=42, ml_pipelin
     )
     ml_pipeline.fit(X_train, y_train)
     return X_train, X_test, y_train, y_test
+
 
 def model_qualities_display(X_test, y_test, model):
     """Wyświetla metryki oraz macierz pomyłek dla wytrenowanego pipeline'u."""
@@ -106,6 +112,7 @@ def model_qualities_display(X_test, y_test, model):
     plt.title("Macierz pomyłek")
     plt.tight_layout()
     plt.show()
+
 
 def top_words_impact(model, n=20):
     """Zwraca i wyświetla n najważniejszych cech (słów/bigramów) dla klasy pozytywnej i negatywnej."""
@@ -133,6 +140,7 @@ def top_words_impact(model, n=20):
 
     return top_positive, top_negative
 
+
 def save_sentiment_model(model, path="outputs/sentiment_model.pkl"):
     """Zapisuje wytrenowany pipeline sentymentu do pliku."""
     out_path = Path(path)
@@ -141,33 +149,34 @@ def save_sentiment_model(model, path="outputs/sentiment_model.pkl"):
         with out_path.open("wb") as f:
             pickle.dump(model, f)
     except (OSError, pickle.PickleError) as exc:
-        raise RuntimeError(
-            f"Nie udało się zapisać modelu do '{out_path}'."
-        ) from exc
+        raise RuntimeError(f"Nie udało się zapisać modelu do '{out_path}'.") from exc
     return out_path
+
 
 def load_sentiment_model(path="outputs/sentiment_model.pkl"):
     """Wczytuje zapisany pipeline sentymentu."""
     in_path = Path(path)
     if not in_path.is_file():
-        raise FileNotFoundError(
-            f"Nie znaleziono pliku modelu: '{in_path}'."
-        )
+        raise FileNotFoundError(f"Nie znaleziono pliku modelu: '{in_path}'.")
     try:
         with in_path.open("rb") as f:
             return pickle.load(f)
     except (OSError, pickle.PickleError, EOFError, AttributeError) as exc:
-        raise RuntimeError(
-            f"Nie udało się wczytać modelu z '{in_path}'."
-        ) from exc
+        raise RuntimeError(f"Nie udało się wczytać modelu z '{in_path}'.") from exc
+
 
 def iter_review_batches(reviews_df, batch_size=10000):
     """Generator zwracający kolejne partie recenzji jako Dataframe"""
-    if not isinstance(batch_size, int) or isinstance(batch_size, bool) or batch_size <= 0:
+    if (
+        not isinstance(batch_size, int)
+        or isinstance(batch_size, bool)
+        or batch_size <= 0
+    ):
         raise ValueError("Parametr batch_size musi być liczbą całkowitą większą od 0.")
 
     for start in range(0, len(reviews_df), batch_size):
-        yield reviews_df.iloc[start:start+batch_size].copy()
+        yield reviews_df.iloc[start : start + batch_size].copy()
+
 
 def predict_reviews_sentiment(reviews_df, model, text_col="review_text"):
     """Dodaje do kopii reviews_df predykcję klasy (0/1) i prawdopodobieństwo pozytywu"""
@@ -188,10 +197,15 @@ def predict_reviews_sentiment(reviews_df, model, text_col="review_text"):
 
     return out
 
+
 def aggregate_sentiment_by_book(scored_reviews_df, key_col="book_id", min_reviews=5):
     """Agreguje sentyment recenzji do poziomu książki."""
 
-    if not isinstance(min_reviews, int) or isinstance(min_reviews, bool) or min_reviews <= 0:
+    if (
+        not isinstance(min_reviews, int)
+        or isinstance(min_reviews, bool)
+        or min_reviews <= 0
+    ):
         raise ValueError("Parametr min_reviews musi być liczbą większą od 0")
 
     required = {key_col, "sentiment_pred"}
@@ -210,6 +224,10 @@ def aggregate_sentiment_by_book(scored_reviews_df, key_col="book_id", min_review
 
     grouped = scored_reviews_df.groupby(key_col, as_index=False).agg(**agg_dict)
     grouped = grouped[grouped["reviews_count"] >= min_reviews].copy()
-    sort_col = "avg_proba_pos" if "avg_proba_pos" in grouped.columns else "positive_share"
+    sort_col = (
+        "avg_proba_pos" if "avg_proba_pos" in grouped.columns else "positive_share"
+    )
 
-    return grouped.sort_values([sort_col,"reviews_count"], ascending=[False, False]).reset_index(drop=True)
+    return grouped.sort_values(
+        [sort_col, "reviews_count"], ascending=[False, False]
+    ).reset_index(drop=True)
