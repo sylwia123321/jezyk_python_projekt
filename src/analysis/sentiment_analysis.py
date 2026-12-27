@@ -1,19 +1,17 @@
 import pickle
 from pathlib import Path
-
-import matplotlib.pyplot as plt
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     ConfusionMatrixDisplay,
-    accuracy_score,
     classification_report,
     confusion_matrix,
-    f1_score,
 )
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
+
+
 
 
 def score_to_sentiment(score):
@@ -97,21 +95,20 @@ def train_sentiment_model(reviews_df, test_size=0.2, random_state=42, ml_pipelin
 def model_qualities_display(X_test, y_test, model):
     """Wyświetla metryki oraz macierz pomyłek dla wytrenowanego pipeline'u."""
     y_pred = model.predict(X_test)
-    print(classification_report(y_test, y_pred, target_names=["negative", "positive"]))
+    names = ["negative", "positive"]
+    print(classification_report(y_test, y_pred, target_names=names))
+
+    report = pd.DataFrame(classification_report(y_test, y_pred, target_names=names, output_dict=True)
+    ).T.reset_index().rename(columns={"index": "klasa"})
 
     cm = confusion_matrix(y_test, y_pred)
     print("Macierz pomyłek:\n", cm)
-
-    accuracy = accuracy_score(y_test, y_pred)
-    macro_f1 = f1_score(y_test, y_pred, average="macro")
-    print(f"Accuracy: {accuracy:.4f} | Macro F1: {macro_f1:.4f}")
-
-    ConfusionMatrixDisplay(
-        confusion_matrix=cm, display_labels=["negative", "positive"]
-    ).plot()
-    plt.title("Macierz pomyłek")
-    plt.tight_layout()
-    plt.show()
+    # metryki zapisujemy już w pipeline 
+    
+    disp = ConfusionMatrixDisplay(confusion_matrix=cm, display_labels=names)
+    disp.plot()
+    disp.ax_.set_title("Macierz pomyłek")
+    return report, disp.figure_
 
 
 def top_words_impact(model, n=20):
@@ -141,7 +138,7 @@ def top_words_impact(model, n=20):
     return top_positive, top_negative
 
 
-def save_sentiment_model(model, path="outputs/sentiment_model.pkl"):
+def save_sentiment_model(model, path="results/sentiment_model.pkl"):
     """Zapisuje wytrenowany pipeline sentymentu do pliku."""
     out_path = Path(path)
     try:
@@ -153,7 +150,7 @@ def save_sentiment_model(model, path="outputs/sentiment_model.pkl"):
     return out_path
 
 
-def load_sentiment_model(path="outputs/sentiment_model.pkl"):
+def load_sentiment_model(path="results/sentiment_model.pkl"):
     """Wczytuje zapisany pipeline sentymentu."""
     in_path = Path(path)
     if not in_path.is_file():

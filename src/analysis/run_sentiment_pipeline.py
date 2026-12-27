@@ -1,5 +1,4 @@
 from pathlib import Path
-
 import pandas as pd
 from sklearn.metrics import accuracy_score, classification_report, f1_score
 
@@ -10,38 +9,14 @@ from src.analysis.sentiment_analysis import (
     predict_reviews_sentiment,
     save_sentiment_model,
     top_words_impact,
+    model_qualities_display,
 )
-from src.data_cleaner import clean_data
-from src.data_loader import DataLoader
-from src.language_filter import BOOKS_LANG, REVIEWS_LANG, filter_english
+
+from src.save_and_read_results import save_results
 
 
-def _load_clean_reviews_for_sentiment(lemmatize=True, use_language_filter=True):
-    loader = DataLoader()
-    reviews_df, books_df = loader.prepare_data()
-
-    if (
-        use_language_filter
-        and Path(REVIEWS_LANG).is_file()
-        and Path(BOOKS_LANG).is_file()
-    ):
-        reviews_df, books_df = filter_english(reviews_df, books_df)
-
-    reviews_clean, books_clean = clean_data(reviews_df, books_df, lemmatize=lemmatize)
-    return reviews_clean, books_clean
-
-
-def main(
-    sample_size=50000,
-    min_reviews_per_book=5,
-    batch_size=10000,
-    text_col="review_text",
-    lemmatize=True,
-):
-    reviews_clean, books_clean = _load_clean_reviews_for_sentiment(
-        lemmatize=lemmatize, use_language_filter=True
-    )
-
+ # lemmatize jednak dałabym False domyslnie póki co tutaj 
+def run_sentiment_pipeline(reviews_clean, books_clean, sample_size=50000, min_reviews_per_book=5, batch_size=10000, text_col="review_text"):
     if text_col not in reviews_clean.columns:
         raise ValueError(
             f"Brak kolumny '{text_col}' w reviews_clean. Dostępne: {list(reviews_clean.columns)}"
@@ -68,7 +43,7 @@ def main(
 
     top_pos, top_neg = top_words_impact(model, n=20)
 
-    out_dir = Path("outputs")
+    out_dir = Path("results")
     out_dir.mkdir(exist_ok=True)
     model_path = save_sentiment_model(model, out_dir / "sentiment_model.pkl")
 
@@ -95,28 +70,27 @@ def main(
             how="left",
         )
 
-    books_sentiment_path = out_dir / "books_sentiment.csv"
-
-    report_path = out_dir / "sentiment_report.txt"
-
+    report_txt = (
+        f"Train sample size: {len(train_df)}\n"
+        f"Accuracy: {acc:.4f} | Macro F1: {macro_f1:.4f}\n\n"
+        f"{report_str}\n"
+        "TOP POSITIVE:\n" + top_pos.to_string(index=False) + "\n\n"
+        "TOP NEGATIVE:\n" + top_neg.to_string(index=False) + "\n"
+    )
+    report_df, conf_matr = model_qualities_display(X_test, y_test, model)
     try:
-        books_sentiment.to_csv(books_sentiment_path, index=False)
-
-        with report_path.open("w", encoding="utf-8") as f:
-            f.write(f"Train sample size: {len(train_df)}\n")
-            f.write(f"Accuracy: {acc:.4f} | Macro F1: {macro_f1:.4f}\n\n")
-            f.write(report_str + "\n")
-            f.write("TOP POSITIVE:\n" + top_pos.to_string(index=False) + "\n\n")
-            f.write("TOP NEGATIVE:\n" + top_neg.to_string(index=False) + "\n")
-    except OSError as exc:
+        save_results(books_sentiment, "csv", "books_sentiment")
+        save_results(report_txt,"txt", "sentiments_report")
+        save_results(report_df, "csv", "sentiments_metrics")
+        save_results(conf_matr, "pdf", "confusion_matrix")   
+        save_results(top_pos, "csv", "top_positive_words")
+        save_results(top_neg, "csv", "top_negative_words")      
+            
+    except RuntimeError as exc:
         raise RuntimeError(f"Błąd zapisu wyników do katalogu '{out_dir}'.") from exc
 
     print(f"Zapisano model: {model_path}")
-    print(
-        f"Zapisano sentyment książek: {books_sentiment_path} ({len(books_sentiment)} wierszy)"
-    )
-    print(f"Zapisano raport: {report_path}")
+    print(f"Zapisano sentyment książek:  ({len(books_sentiment)} wierszy)")
+    print(f"Zapisano raport")
+    return books_sentiment 
 
-
-if __name__ == "__main__":
-    main(sample_size=50000, min_reviews_per_book=5, batch_size=10000)

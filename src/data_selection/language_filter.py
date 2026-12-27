@@ -53,7 +53,6 @@ def filter_english(reviews_df, books_df):
 
 
 if __name__ == "__main__":
-    from src.data_loader import DataLoader
-
+    from src.data_selection.data_loader import DataLoader
     reviews_df, books_df = DataLoader().prepare_data()
     save_languages(reviews_df, books_df)

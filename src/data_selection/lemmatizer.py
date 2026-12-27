@@ -10,6 +10,8 @@ import time
 from glob import glob
 import tarfile
 import pandas as pd
+import spacy
+import gdown
 
 LEMMAS_DIR = os.path.join("data", "lemmas")
 LEMMAS_FILE_ID = "1xHz-q6WYMFc51dsSasFhTW-9P6DrM71d"
@@ -17,8 +19,6 @@ LEMMAS_FILE_ID = "1xHz-q6WYMFc51dsSasFhTW-9P6DrM71d"
 
 def lemmatize_texts(texts, n_process=4, batch_size=500):
     """Zamienia słowa na formy podstawowe, np. running -> run. Zachowuje indeks."""
-
-    import spacy
 
     try:
         nlp = spacy.load(
@@ -45,8 +45,6 @@ def lemmatize_texts(texts, n_process=4, batch_size=500):
 
 def download_lemmas():
     """Pobiera gotowe lematy z Dysku Google i rozpakowuje do data/lemmas/."""
-
-    import gdown
 
     archive = "lemmas.tar.gz"
     print("Pobieranie lematów z Dysku Google...")
@@ -109,10 +107,9 @@ def add_lemmas(reviews_df):
 
 
 if __name__ == "__main__":
-    from src.data_cleaner import clean_reviews
-    from src.data_loader import DataLoader
-    from src.language_filter import filter_english
-
+    from src.data_selection.data_cleaner import clean_reviews
+    from src.data_selection.data_loader import DataLoader
+    from src.data_selection.language_filter import filter_english
     reviews_df, books_df = DataLoader().prepare_data()
     reviews_df, books_df = filter_english(reviews_df, books_df)
     reviews_df = clean_reviews(reviews_df, lemmatize=False)

@@ -2,8 +2,7 @@ import html
 import ast
 import re
 import string
-from src.lemmatizer import add_lemmas
-# Krok 2: Czyszczenie danych
+from src.data_selection.lemmatizer import add_lemmas
 # - Reviews & books
 
 

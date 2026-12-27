@@ -1,0 +1,57 @@
+Train sample size: 50000
+Accuracy: 0.9112 | Macro F1: 0.8278
+
+              precision    recall  f1-score   support
+
+    negative       0.63      0.82      0.71      1191
+    positive       0.97      0.93      0.95      7831
+
+    accuracy                           0.91      9022
+   macro avg       0.80      0.87      0.83      9022
+weighted avg       0.93      0.91      0.92      9022
+
+TOP POSITIVE:
+    cecha     waga
+    great 6.831771
+excellent 4.787372
+ the best 4.604869
+     best 4.497636
+wonderful 4.266975
+     is a 4.132160
+     well 4.078013
+     love 4.039170
+     life 3.995655
+     read 3.878973
+    loved 3.749097
+  enjoyed 3.658338
+      you 3.639953
+   highly 3.596677
+   a must 3.555499
+ favorite 3.425460
+  a great 3.389974
+  amazing 3.324044
+      fun 3.043559
+  i loved 3.043313
+
+TOP NEGATIVE:
+         cecha      waga
+           not -7.860937
+        boring -7.608710
+            no -5.957304
+       nothing -5.805914
+         waste -5.522256
+ unfortunately -5.431635
+       instead -5.194260
+  disappointed -4.942314
+         money -4.783260
+ disappointing -4.715103
+           bad -4.610896
+        poorly -4.448839
+             t -4.416111
+         worst -4.395735
+         pages -4.369461
+          plot -4.192565
+disappointment -4.074976
+     the worst -3.952451
+           too -3.923380
+    the author -3.588494
