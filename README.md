@@ -92,8 +92,9 @@ Instalacja odpowiednich bibliotek, jednorazowe wykrycie języków recenzji, uruc
 - [Requirements.txt - wymagania do zainstalowanych bibliotek](https://github.com/sylwia123321/jezyk_python_projekt/blob/main/requirements.txt)
 
 - **Kod:**
-[Preprocessing danych (lematyzacja, dataloader, identyfikacja języku, czyszczenie)](https://github.com/sylwia123321/jezyk_python_projekt/tree/main/src/data_selection)
 
+  
+[Preprocessing danych (lematyzacja, dataloader, identyfikacja języku, czyszczenie)](https://github.com/sylwia123321/jezyk_python_projekt/tree/main/src/data_selection)
 
 [Analiza: analiza sentymentów łącznie z pipeline oraz ważona ocena książek](https://github.com/sylwia123321/jezyk_python_projekt/tree/main/src/analysis)
 
