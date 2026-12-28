@@ -109,7 +109,7 @@ Instalacja odpowiednich bibliotek, jednorazowe wykrycie języków recenzji, uruc
 
 
 
-**Projekt będzie obejmować następujące etapy: (real time work)**
+**(real time work tracking)**
 1. Wybór [datasetu](https://www.kaggle.com/datasets/mohamedbakhet/amazon-books-reviews) (pliki 'Books_rating.csv' z recenzjami oraz 'books_data.csv' z autorami, gatunkami i linkami – po wczytaniu łączymy je po tytule książki); ✅
 2. Uzupełnienie danych istotnych dla recenzji – usunięcie wierszy gdzie jest dużo NaNów, a dla zmiennych liczbowych uśrednienie lub mediana, o ile braków nie jest zbyt dużo (w przeciwnym razie kolumnę pomijamy). Braki w autorach i gatunkach najprawdopodobniej usuwamy; ✅ 
 3. Wizualizacja wstępna, analiza wniosków na Colabie;✅ 
