@@ -1,4 +1,4 @@
-# jezyk_python_projekt
+# Analiza recenzji książek oraz ich rekomendacja. Projekt z pythonu.
 
 
 
