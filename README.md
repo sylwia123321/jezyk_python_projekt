@@ -55,46 +55,19 @@ UZUEŁNIĆ LILIIA W JAKI SPOSÓB!!!!!!!!!!!!!!!!!!!!!!!!
 9. Zapis wyników w różnych formatach oraz odczyt potrzebnych z nich (`save_results`, `load_results`)
 
 
-Wykorzystane biblioteki (sposób instalacji - poprzez importy i pip install):
-
-- pandas;
-
-- numpy;
-
-- sklearn;
-
-- matplotlib.pyplot;
-
-- pathlib;
-
-- os;
-
-- time;
-
-- glob;
-
-- tarfile;
-
-- spacy;
-
-- gdown;
-
-- lingua;
-
-- kagglehub;
-
-- html;
-
-- ast;
-
-- re;
-
-- string;
-
-- pickle;
-
-
-- moduły samych funckji z plików.
+**Wykorzystane biblioteki:**
+- _Do zainstalowania oraz głównie używane:_
+ `pandas` - wczytywanie i przetwarzanie danych;
+ `numpy` - operacje numeryczne;
+ `scikit-learn` - TF-IDF, regresja logistyczna, SVD, K-Means, metryki;
+ `matplotlib` - wykresy;
+- _Do zainstalowania - mniej używane:_
+  `spacy`, `gdown` - do lematyzacji;
+  `lingua` (a konkretnie: `lingua-language-detector`) - wykrywanie języku tekstu;
+  `kagglehub` - pobieranie zbioru danych z Kaggle;
+- _Bez instalacji, mniej używane:_
+`pathlib`, `os`, `time`, `glob`, `tarfile`, `html`, `ast`, `re`, `string`, `pickle`;
+- _moduły samych funckji z plików_.
 
 
 
@@ -102,11 +75,40 @@ Wykorzystane biblioteki (sposób instalacji - poprzez importy i pip install):
 Instalacja odpowiednich bibliotek, jednorazowe wykrycie języków recenzji, uruchomienie pliku main oraz odpowiednich komórek w Colabie. Ostatecznie: przetestowanie w pytest. Wyniki projektu zapisane są w folderze: _results_.
 
 
-**Struktura:**
+**Struktura projektu:**
+- [Dokumentacja organizacyjna (ogólna)](https://github.com/sylwia123321/jezyk_python_projekt/blob/main/README.md)
+  
+- [Dokumentacja organizacyjna (odpowiedzialnosci zespołu)](https://github.com/sylwia123321/jezyk_python_projekt/blob/main/README_GROUP)
+
+- [Eksploracyjna analiza danych](https://github.com/sylwia123321/jezyk_python_projekt/blob/main/AmazonBooksEDA.ipynb)
+
+
+- [Analiza danych po rekomendacji](wtrakcie)
+
+- [Pliki csv zbiorów danych](https://github.com/sylwia123321/jezyk_python_projekt/tree/main/data)
+
+- [Wyniki](https://github.com/sylwia123321/jezyk_python_projekt/tree/main/results)
+
+- [Requirements.txt - wymagania do zainstalowanych bibliotek](https://github.com/sylwia123321/jezyk_python_projekt/blob/main/requirements.txt)
+
+- **Kod:**
+[Preprocessing danych (lematyzacja, dataloader, identyfikacja języku, czyszczenie)](https://github.com/sylwia123321/jezyk_python_projekt/tree/main/src/data_selection)
+
+
+[Analiza: analiza sentymentów łącznie z pipeline oraz ważona ocena książek](https://github.com/sylwia123321/jezyk_python_projekt/tree/main/src/analysis)
+
+[Zachowanie i pobieranie wyników programu](https://github.com/sylwia123321/jezyk_python_projekt/blob/main/src/save_and_read_results.py)
+
+[Klasteryzacja](https://github.com/sylwia123321/jezyk_python_projekt/blob/main/src/clustering.py)
+
+[Rekomendacja](jesczeniema)
+
+[Testy](jeszczeniema)
 
 
 
-Projekt będzie obejmować następujące etapy: (real time work)
+
+**Projekt będzie obejmować następujące etapy: (real time work)**
 1. Wybór datasetu: https://www.kaggle.com/datasets/mohamedbakhet/amazon-books-reviews (pliki 'Books_rating.csv' z recenzjami oraz 'books_data.csv' z autorami, gatunkami i linkami – po wczytaniu łączymy je po tytule książki); ✅
 2. Uzupełnienie danych istotnych dla recenzji – usunięcie wierszy gdzie jest dużo NaNów, a dla zmiennych liczbowych uśrednienie lub mediana, o ile braków nie jest zbyt dużo (w przeciwnym razie kolumnę pomijamy). Braki w autorach i gatunkach najprawdopodobniej usuwamy; ✅ 
 3. Wizualizacja wstępna, analiza wniosków na Colabie;✅ 
@@ -119,4 +121,5 @@ Projekt będzie obejmować następujące etapy: (real time work)
 
 
 
-Najważniejsze wyniki: * w trakcie * 
+
+**Najważniejsze wyniki:** * w trakcie * 
