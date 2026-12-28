@@ -1,7 +1,7 @@
 Gabriela Oracz:
-- przygotowanie i czyszczenie danych;
+- przygotowanie i czyszczenie danych (Duża część projektu, de facto)
 - lematyzacja;
-- wizualizacja w kolabie w największym stopniu
+- wizualizacja w kolabie w największym stopniu, w tym szczegółowa dokumentacja
 
 Sylwia Wójs:
 - tworzenie pipeline-u do analizy sentymentów;
@@ -14,7 +14,7 @@ Liliia Nakonechna:
 - rekomendacja;
 - dodatkowe funkcje w plikach innych;
 - funkcje dodatkowe do zachowania i odczytania danych stworzonych;
-- organizacja projektu i dokumentacja (w największym stopni);
+- organizacja projektu i dokumentacja na GitHubie (w największym stopniu);
 
 Nie zdecydowano:
 - Testy - może Sylwia? 
