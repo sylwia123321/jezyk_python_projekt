@@ -114,8 +114,8 @@ Instalacja odpowiednich bibliotek, jednorazowe wykrycie języków recenzji, uruc
 2. Uzupełnienie danych istotnych dla recenzji – usunięcie wierszy gdzie jest dużo NaNów, a dla zmiennych liczbowych uśrednienie lub mediana, o ile braków nie jest zbyt dużo (w przeciwnym razie kolumnę pomijamy). Braki w autorach i gatunkach najprawdopodobniej usuwamy; ✅ 
 3. Wizualizacja wstępna, analiza wniosków na Colabie;✅ 
 4. Analiza recenzji: 1) przypisanie sentymentu słowom oraz nauczenie modelu rozumienia tekstu – zamiana recenzji na liczby (np. TF-IDF) i nauczenie klasyfikatora na podstawie ocen 'review/score'  ; 2) uśrednienie ocen ('ratings') dla każdej książki; ✅
-5. Rekomendacja książek na podstawie autorów, gatunku, ocen oraz słów kluczowych i podobieństwa – grupowanie książek za pomocą K-means, a następnie wybór najbliższych książek w klastrze podobieństwem cosinusowym. (W trakcie)
-6. Na koniec sprawdzamy, czy rekomendacje mają sens - nowy notebook w Colabie - wizualizacja wybranych rekomendacji – np. wyświetlenie autorów, tytułu oraz linku do strony książki lub jej podglądu online;
+5. Rekomendacja książek na podstawie autorów, gatunku, ocen oraz słów kluczowych i podobieństwa – grupowanie książek za pomocą K-means, a następnie wybór najbliższych książek w klastrze podobieństwem cosinusowym.✅ 
+6. Na koniec sprawdzamy, czy rekomendacje mają sens - nowy notebook w Colabie - wizualizacja wybranych rekomendacji – np. wyświetlenie autorów, tytułu oraz linku do strony książki lub jej podglądu online; (W trakcie)
 7. Napisanie testów;
 8. Ostateczne sprawdzenie wszystkiego.
 
