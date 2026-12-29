@@ -126,6 +126,3 @@ def describe_clusters(books_clustered, tfidf_matrix, vectorizer, top_n=10):
 
         rows.append(results)
     return pd.DataFrame(rows)
-
-
-#def recomendation 

@@ -13,6 +13,7 @@ from src.analysis.reviews_analysis import calculate_weighted_score_reviews
 from src.data_selection.language_filter import filter_english
 from src.analysis.run_sentiment_pipeline import run_sentiment_pipeline
 from src.save_and_read_results import save_results
+from src.recomendation import recommend_books
 
 
 def main():
@@ -21,6 +22,8 @@ def main():
         reviews_df, books_df = loader.prepare_data()
         reviews_df, books_df = filter_english(reviews_df, books_df)
         reviews_df, books_df = clean_data(reviews_df, books_df) # lemmatize=False - tutaj chyba lepiej False
+        save_results(reviews_df, "pkl", "cleaned_reviews")
+        save_results(books_df, "pkl", "cleaned_books")
 
 
         weighted_scores = calculate_weighted_score_reviews(reviews_df, books_df) # top books
@@ -51,7 +54,11 @@ def main():
 
         summary_cluster_analysis = describe_clusters(books_clustered,tfidf_matrix, vectorizer)
         save_results(summary_cluster_analysis, "csv", "cluster_summary")
-        
+
+        # recommendation
+        sample_title = books_clustered["title"].iloc[0]
+        recs = recommend_books(sample_title,books_clustered, X)
+        save_results(recs, "csv", "recommendations")        
 
 
     except (FileNotFoundError, ValueError, RuntimeError, OSError) as e:
