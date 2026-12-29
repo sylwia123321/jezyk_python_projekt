@@ -47,10 +47,9 @@ gdzie: v - liczba recenzji książek; R - jej średnia ocena, G - średnia globa
 
 6. Analiza sentymentu:  klasyfikator (TF-IDF + regresja logistyczna) uczony na ocenach, które są przekształceniami sentumentów. Dodano również metryki ewaluacji: macierz pomyłek, accuracy, F1, słowa o największym wpływie na sentyment oraz średni sentyment każdej książki.
 
-7. Klasteryzacja : TF-IDF z opisu, kategorii i autorów, redukcja SVD do 100 wymiarów, dołączenie ocen i sentymentu, wybór k (inertia i silhouette), K-Means i podział na klastry.
+7. Klasteryzacja : TF-IDF z opisu, kategorii i autorów, redukcja SVD, dołączenie ocen i sentymentu, wybór k (inertia i silhouette), K-Means i podział na klastry.
 
 8. Rekomendacje: Przy pomocy podobieństwa cosinusowego dobranie książek najbardziej podobnych do wybranych w odrębie klastra.
-UZUEŁNIĆ LILIIA W JAKI SPOSÓB!!!!!!!!!!!!!!!!!!!!!!!!
 
 9. Zapis wyników w różnych formatach oraz odczyt potrzebnych z nich (`save_results`, `load_results`)
 
