@@ -102,7 +102,7 @@ Instalacja odpowiednich bibliotek, jednorazowe wykrycie języków recenzji, uruc
 
 [Klasteryzacja](https://github.com/sylwia123321/jezyk_python_projekt/blob/main/src/clustering.py)
 
-[Rekomendacja](jesczeniema)
+[Rekomendacja](https://github.com/sylwia123321/jezyk_python_projekt/blob/main/src/recomendation.py)
 
 [Testy](jeszczeniema)
 
