@@ -1,4 +1,4 @@
-# Analiza recenzji książek oraz ich rekomendacja. Projekt z pythonu.
+# Analiza recenzji książek oraz ich rekomendacja. Projekt z pythona.
 
 
 
@@ -37,7 +37,7 @@ Dane zostały podzielone na dwa zbiory:
 
 3. Czyszczenie danych: usuwanie html i adresów url, zamiana emotek na tokeny, skracanie powtórzeń liter, usuwanie braków i duplikatów.
 
-4. Dodanie lematyzacji: Gabriela dodaj tu czym to jest, proszę .*L
+4. Dodanie lematyzacji: sprowadzenie słów w recenzjach do form podstawowych (np. running -> run) przy pomocy `spaCy` (`en_core_web_sm`, z wyłączonymi modułami `parser` i `ner` dla przyspieszenia). Usuwane są interpunkcja i zbędne białe znaki, a lematy zapisywane małymi literami w kolumnie `review_lemma`. Ponieważ proces jest czasochłonny, teksty przetwarzane są partiami po 20 000 i zapisywane do plików, a domyślnie pobierane są gotowe lematy z Dysku Google.
 
 5. Ważona ocena książek: wykorzystanie wzoru: Bayesian weighted rating :
 
